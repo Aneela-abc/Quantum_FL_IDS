@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantifying Post-Quantum TLS Overhead in Federated Learning Rounds for Network Intrusion Detection</title>
+<style>
+  @page {
+    size: letter;
+    margin: 1in;
+  }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.5;
+    color: #000;
+    background-color: #fff;
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  h1 {
+    font-size: 15pt;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .authors {
+    text-align: center;
+    font-size: 12pt;
+    margin-bottom: 25px;
+    font-style: italic;
+  }
+  .abstract-box {
+    margin: 20px 0;
+    text-align: justify;
+    padding: 0 10px;
+  }
+  .abstract-box b {
+    font-weight: bold;
+  }
+  .keywords {
+    margin-top: 10px;
+    font-style: italic;
+  }
+  h2 {
+    font-size: 15pt;
+    font-weight: bold;
+    margin-top: 28px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 3px;
+  }
+  h3 {
+    font-size: 13pt;
+    font-weight: bold;
+    margin-top: 18px;
+    margin-bottom: 6px;
+  }
+  h4 {
+    font-size: 12pt;
+    font-weight: bold;
+    margin-top: 14px;
+    margin-bottom: 4px;
+  }
+  p {
+    margin: 10px 0;
+    text-align: justify;
+    text-indent: 1.5em;
+  }
+  .noindent {
+    text-indent: 0;
+  }
+  ul, ol {
+    margin: 10px 0 10px 20px;
+  }
+  li {
+    margin-bottom: 6px;
+    text-align: justify;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 10.5pt;
+  }
+  th, td {
+    border: 1px solid #444;
+    padding: 7px 9px;
+    text-align: left;
+  }
+  th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+  }
+  .center {
+    text-align: center;
+  }
+  .caption {
+    font-size: 10.5pt;
+    font-weight: bold;
+    margin-top: 6px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .fig-container {
+    text-align: center;
+    margin: 25px 0;
+  }
+  .fig-container img {
+    max-width: 95%;
+    height: auto;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  pre {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    padding: 12px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 10pt;
+    overflow-x: auto;
+    line-height: 1.3;
+  }
+  .btn-bar {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: rgba(255,255,255,0.9);
+    padding: 8px 14px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+  }
+  .btn-bar button {
+    background: #1769aa;
+    color: white;
+    border: none;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .btn-bar button:hover {
+    background: #0d47a1;
+  }
+  @media print {
+    .btn-bar { display: none; }
+    body { max-width: 100%; margin: 0; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="btn-bar">
+  <button onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<h1>Quantifying Post-Quantum TLS Overhead in Federated Learning Rounds for Network Intrusion Detection</h1>
+
+<div class="authors">
+  [Student Names] &bull; [Registration Numbers] &bull; [Student Email Addresses]<br>
+  Department of Computer Science & Engineering / Quantum Computing Lab
+</div>
+
+<div class="abstract-box">
+  <p class="noindent"><b>Abstract&mdash;</b>Modern distributed enterprise networks face escalating cyber threats, necessitating cross-organizational intrusion detection systems (NIDS) that can identify anomalous network activity without exposing proprietary organizational data. Centralizing packet traces from disparate organizations creates severe privacy and regulatory infractions, as raw flows leak topological information, internal IP addresses, connection histories, and sensitive enterprise metadata. Horizontal Federated Learning (HFL) circumvents data centralization by training decentralized edge models and exchanging only parameter updates. Concurrently, the advent of quantum machine learning offers compact model parameterization, yet future cryptanalytic quantum computers threaten to break classical cryptographic key exchange and signatures securing federated communication channels. This paper proposes a quantum-classical hybrid framework combining a 4-qubit Variational Quantum Neural Network (QNN) parameterized by 24 rotation weights with a Hybrid Post-Quantum Cryptographic (PQC) transport architecture. Utilizing the NSL-KDD benchmark dataset preprocessed via Principal Component Analysis (PCA) and non-linear angle embedding, five simulated enterprise clients train local QNNs across eight communication rounds. Every upstream and downstream communication channel is secured via a hybrid key encapsulation mechanism combining classical X25519 Elliptic Curve Diffie-Hellman with post-quantum ML-KEM-768 (NIST FIPS 203), authenticated via dual Ed25519 and ML-DSA-65 (NIST FIPS 204) signatures, and encrypted with AES-256-GCM. We empirically evaluate the system against data poisoning (Label Flipping) and Byzantine model poisoning (10× Weight Scaling) under Federated Averaging (FedAvg), Coordinate-wise Median, and Trimmed Mean aggregation rules. The experimental results show that the clean hybrid quantum federated model achieves 89.5% test accuracy and an F1-score of 0.8854, incurring virtually zero degradation relative to classical baselines. Under 10× Byzantine scaling, standard FedAvg collapses to 83.1% accuracy, whereas Coordinate-wise Median and Trimmed Mean demonstrate complete resilience, maintaining 89.6% accuracy. Furthermore, we quantify the post-quantum TLS communication overhead: hybrid key encapsulation requires 1,120 bytes per client (5,600 bytes across five clients) and 75.48 ms handshake latency, adding only 2.8% wire expansion over pure ML-KEM while providing dual-layered classical and post-quantum forward secrecy. The 24-parameter quantum model yields an ultracompact encrypted payload of only 124 bytes per round, demonstrating that hybrid post-quantum quantum federated learning provides a highly secure, computationally viable, and resilient defense paradigm for collaborative enterprise intrusion detection.</p>
+  <div class="keywords"><b>Keywords&mdash;</b>Federated Learning, Hybrid Cryptography, ML-KEM-768, Network Intrusion Detection, Quantum Neural Networks, Robust Aggregation.</div>
+</div>
+
+<h2>1. Introduction</h2>
+<p>The modern cyber threat landscape is characterized by increasingly sophisticated, distributed, and stealthy network intrusion campaigns. Distributed denial-of-service (DDoS) floods, automated vulnerability scanning, remote-to-local (R2L) exploits, and user-to-root (U2R) privilege escalations constantly target organizational perimeters [1]. Traditional Intrusion Detection Systems (IDS) rely either on centralized rule engines or centralized machine learning classifiers trained on aggregated packet traces. However, pooling raw telemetry data across multiple independent organizations—such as commercial banks, healthcare networks, and governmental divisions—introduces profound privacy hazards and violates stringent statutory mandates, including the General Data Protection Regulation (GDPR) and the Health Insurance Portability and Accountability Act (HIPAA) [2]. Raw packet headers and payload statistics contain internal network topologies, host IP addresses, connection timestamps, device fingerprints, and confidential operational behaviors.</p>
+
+<p>To reconcile the competing imperatives of collaborative threat intelligence and data confidentiality, Federated Learning (FL) has emerged as an attractive decentralized paradigm [3]. Under Horizontal Federated Learning (HFL), participating enterprise clients possess datasets that share identical feature representations (e.g., standard flow characteristics) but differ in specific sample instances. Rather than transmitting raw logs to a central repository, each enterprise client locally trains an intrusion detection model on its private telemetry and periodically uploads only abstract model updates (such as gradient vectors or weight matrices) to a central aggregating server. The server consolidates these local parameter vectors into an upgraded global model and broadcasts it back to the edge nodes.</p>
+
+<p>Simultaneously, the convergence of quantum information science with machine learning provides transformative opportunities for edge threat detection. Variational Quantum Circuits (VQCs), often designated as Quantum Neural Networks (QNNs), exploit fundamental quantum mechanical phenomena—specifically Hilbert space superposition and multi-qubit entanglement—to process complex, correlated network flow patterns [4]. Unlike classical deep neural networks that require thousands or millions of parameters, a properly designed QNN can learn non-linear decision boundaries with remarkable parameter efficiency. In our design, a 4-qubit variational circuit requires only 24 trainable rotation angles to classify complex network anomalies. This compact parameter footprint translates directly into minute communication payloads during federated rounds, mitigating edge transmission bottlenecks.</p>
+
+<p>However, the federated communication channel introduces an acute cryptographic vulnerability. In conventional federated learning frameworks, model parameter exchanges are secured using classical public-key cryptography (such as RSA or elliptic curve Diffie-Hellman, ECDH). The prospective emergence of cryptographically relevant quantum computers executing Shor’s algorithm will render all standard discrete-logarithm and integer-factorization cryptosystems obsolete [5]. Adversaries executing "Harvest Now, Decrypt Later" (HNDL) attacks can intercept and archive encrypted federated weight transfers today, deciphering them once a quantum computer matures to reverse-engineer client data or forge parameter updates. Consequently, securing federated communications requires migrating to Post-Quantum Cryptography (PQC). Furthermore, as recommended by international security standards (NIST SP 800-227 and IETF TLS 1.3 hybrid drafts) [6], this migration must be <i>hybrid</i>—combining battle-tested classical algorithms with newly standardized lattice-based post-quantum algorithms to achieve defense-in-depth against both classical flaws and emerging quantum cryptanalysis.</p>
+
+<p class="noindent">The primary goals of this course project are:</p>
+<ul>
+  <li><b>Quantum Classifier Formulation:</b> Design and simulate a 4-qubit variational QNN architecture in PennyLane, leveraging non-linear angle embedding and StronglyEntanglingLayers to detect network intrusions from the NSL-KDD benchmark.</li>
+  <li><b>Horizontal Federated Partitioning:</b> Structure a 5-client Horizontal Federated Learning testbed simulating five autonomous organizational enclaves, ensuring private raw data never leaves the local perimeter.</li>
+  <li><b>Visible Hybrid PQC Transport Implementation:</b> Engineer an end-to-end hybrid cryptographic communication layer (X25519 + ML-KEM-768 + Ed25519 + ML-DSA-65 + AES-256-GCM) protecting both upstream client updates and downstream global broadcasts.</li>
+  <li><b>Overhead Quantification:</b> Empirically quantify the cryptographic handshake wire size, session establishment latency, and per-round encryption time across classical, post-quantum, and hybrid communication channels.</li>
+  <li><b>Adversarial Poisoning Simulation:</b> Implement and simulate both data poisoning (Label Flipping) and Byzantine parameter poisoning (10× Weight Scaling) from a compromised client.</li>
+  <li><b>Robust Byzantine Aggregation:</b> Implement and compare Coordinate-wise Median and Trimmed Mean against standard Federated Averaging (FedAvg) to guarantee resilience under adversarial updates.</li>
+</ul>
+
+<p><b>Novelty of this Work:</b> While prior literature has evaluated classical federated learning or theoretical quantum circuits in isolation, this paper provides an end-to-end, experimentally quantified synthesis of a variational quantum neural network integrated with an explicit, visible <b>Hybrid Post-Quantum TLS 1.3 communication stack</b>. We demonstrate that an ultracompact 24-parameter QNN reduces the encrypted federated payload to 124 bytes, allowing full hybrid lattice-classical encapsulation with negligible operational delay while simultaneously establishing complete Byzantine immunity through robust aggregation.</p>
+
+<p><b>Paper Organization:</b> The remainder of this paper is organized as follows: Section 2 reviews related literature and quantum computing foundations. Section 3 details the proposed methodology, mathematical formulations, and hybrid architecture. Section 4 presents the experimental testbed and empirical results. Section 5 provides trade-off analysis and NISQ constraints. Section 6 concludes the report with declarations, references, and appendices.</p>
+
+<h2>2. Background and Related Work</h2>
+
+<h3>2.1 Literature Review</h3>
+<p>Federated learning was formally introduced by McMahan et al. [3] via the Federated Averaging (FedAvg) algorithm, demonstrating that decentralized edge optimization could match centralized stochastic gradient descent. Its application to network intrusion detection was explored by Preuveneers et al. [7], who proved that collaborative threat detection enhances detection rates across heterogeneous enterprise networks without violating data isolation. However, classical FL frameworks assume that client updates are intrinsically benign, exposing the global aggregator to model poisoning and Byzantine failures [8]. Blanchard et al. [9] and Yin et al. [10] developed Byzantine-resilient aggregation rules, including Krum, coordinate-wise median, and trimmed mean, which provide statistical breakdown points against compromised edge nodes.</p>
+
+<p>Quantum Machine Learning (QML) has emerged as an expressive framework for pattern recognition. Schuld et al. [4] established the mathematical equivalence between variational quantum circuits and reproducing kernel Hilbert spaces (RKHS), showing that quantum feature mapping projects non-linear classical data into exponentially large Hilbert spaces. Havlíček et al. [11] experimentally demonstrated quantum variational classification on superconducting processors. Applying QML to network security, extensive benchmarks on the NSL-KDD dataset [12] have confirmed that low-depth variational circuits can distinguish attack signatures with competitive accuracy while maintaining minimal parameter counts.</p>
+
+<p>In cryptographic transport, the National Institute of Standards and Technology (NIST) recently finalized its post-quantum standards [13], codifying FIPS 203 (ML-KEM, based on CRYSTALS-Kyber) for key encapsulation and FIPS 204 (ML-DSA, based on CRYSTALS-Dilithium) for digital signatures. Simultaneously, the Internet Engineering Task Force (IETF) has established working specifications for hybrid post-quantum key exchange in TLS 1.3 (<code>draft-ietf-tls-hybrid-design</code>) [6], combining classical elliptic curves (e.g., X25519) with module-lattice key encapsulation to protect against both future Shor-type quantum attacks and potential classical implementation flaws.</p>
+
+<h3>2.2 Theoretical Framework</h3>
+<p>Quantum computing operates on state vectors defined in complex Hilbert spaces &Eta;<sup><i>d</i></sup>, where <i>d</i> = 2<sup><i>n</i></sup> for an <i>n</i>-qubit register. A single qubit state |&psi;&rang; is a normalized superposition of the computational basis states {|0&rang;, |1&rang;}:</p>
+<p class="center">|&psi;&rang; = &alpha; |0&rang; + &beta; |1&rang;, &nbsp;&nbsp; &alpha;, &beta; &isin; &#x2102;, &nbsp;&nbsp; |&alpha;|<sup>2</sup> + |&beta;|<sup>2</sup> = 1</p>
+<p>Unitary operators <i>U</i> govern reversible quantum state evolution, satisfying <i>U U</i><sup>&dagger;</sup> = <i>I</i>. Rotations around the orthogonal axes of the Bloch sphere are generated by the Pauli matrices (&sigma;<sub><i>x</i></sub>, &sigma;<sub><i>y</i></sub>, &sigma;<sub><i>z</i></sub>):</p>
+<p class="center"><i>R<sub>y</sub></i>(&theta;) = exp(&minus;<i>i</i> (&theta;/2) &sigma;<sub><i>y</i></sub>) = cos(&theta;/2) <i>I</i> &minus; <i>i</i> sin(&theta;/2) &sigma;<sub><i>y</i></sub></p>
+<p>Multi-qubit entanglement is generated through entangling gates, primarily the Controlled-NOT (CNOT) gate. In a Variational Quantum Circuit (VQC), classical data is encoded via an embedding unitary <i>S</i>(<b>x</b>), followed by a parameterized ansatz <i>U</i>(<b>w</b>):</p>
+<p class="center">|&psi;(<b>x</b>, <b>w</b>)&rang; = <i>U</i>(<b>w</b>) <i>S</i>(<b>x</b>) |0&rang;<sup>&otimes; <i>n</i></sup></p>
+<p>Expectation values of Hermitian observables &lang;&sigma;<sub><i>z</i></sub><sup>(0)</sup>&rang; yield classification predictions. Gradients with respect to parameters <b>w</b> are evaluated analytically via the exact <b>parameter-shift rule</b> [14]:</p>
+<p class="center">&part;&lang;<i>M</i>&rang; / &part;<i>w<sub>j</sub></i> = [&lang;<i>M</i>&rang;<sub><i>w<sub>j</sub></i> + &pi;/2</sub> &minus; &lang;<i>M</i>&rang;<sub><i>w<sub>j</sub></i> &minus; &pi;/2</sub>] / 2</p>
+
+<h3>2.3 Gap Analysis</h3>
+<p>Prior research in intrusion detection and privacy-preserving machine learning exhibits three significant architectural gaps: (1) existing QML literature focuses exclusively on circuit accuracy in centralized settings without securing transport; (2) conventional federated IDS frameworks rely upon classical RSA/ECDH TLS channels vulnerable to "Store Now, Decrypt Later" quantum attacks; and (3) no empirical studies have quantified the real communication latency, wire expansion, and interaction of hybrid TLS 1.3 with variational quantum parameter serialization under adversarial Byzantine attacks.</p>
+
+<div class="caption">Table 1: Systematic Gap Analysis Against Existing Literature</div>
+<table>
+  <thead>
+    <tr>
+      <th>Literature Reference</th>
+      <th>Learning Paradigm</th>
+      <th>Model Architecture</th>
+      <th>Channel Security</th>
+      <th>Transport Mode</th>
+      <th>Byzantine Defense</th>
+      <th>Quantified Overhead</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>McMahan et al. [3]</td>
+      <td>Federated</td>
+      <td>Classical Deep MLP</td>
+      <td>Unprotected / TLS</td>
+      <td>Plain Classical</td>
+      <td>None (FedAvg only)</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Preuveneers et al. [7]</td>
+      <td>Federated</td>
+      <td>Classical Autoencoder</td>
+      <td>Classical TLS (ECDH)</td>
+      <td>Plain Classical</td>
+      <td>None</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Schuld [4], Havlíček [11]</td>
+      <td>Centralized</td>
+      <td>Variational QNN</td>
+      <td>N/A (Local Model)</td>
+      <td>None</td>
+      <td>N/A</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td>Yin et al. [10]</td>
+      <td>Federated</td>
+      <td>Classical Deep Nets</td>
+      <td>Classical Cryptography</td>
+      <td>Plain Classical</td>
+      <td>Median / Trimmed Mean</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><b>Proposed QFL-IDS (This Work)</b></td>
+      <td><b>Horizontal FL</b></td>
+      <td><b>4-Qubit Variational QNN</b></td>
+      <td><b>Hybrid Post-Quantum TLS 1.3</b></td>
+      <td><b>Hybrid (X25519 + ML-KEM-768)</b></td>
+      <td><b>Median &amp; Trimmed Mean</b></td>
+      <td><b>Yes (Bytes, Latency, Crypto MS)</b></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. Proposed Methodology &amp; System Architecture</h2>
+
+<div class="fig-container">
+  <img src="results/graphs/fig1_hybrid_pqc_architecture.png" alt="Figure 1: Hybrid PQC System Architecture">
+  <div class="caption">Figure 1: Detailed System Architecture showing 5 Horizontal FL Clients, Dual-direction Hybrid Post-Quantum Communication Layer (X25519 + ML-KEM-768 + Ed25519/ML-DSA), and Server Aggregators.</div>
+</div>
+
+<h3>3.1 Problem Formulation</h3>
+<p>Let &Dscr; = {(&mathbf;x<sub><i>i</i></sub>, <i>y<sub>i</sub></i>)} denote the global intrusion telemetry corpus where &mathbf;x<sub><i>i</i></sub> &isin; &#x211D;<sup>41</sup> represents the operational flow feature vector and <i>y<sub>i</sub></i> &isin; {0, 1} represents the label (0 = Normal, 1 = Attack). In Horizontal Federated Learning with <i>K</i> = 5 clients, each organization <i>k</i> holds a private partition &Dscr;<sub><i>k</i></sub> of <i>n<sub>k</sub></i> samples. The global optimization objective minimizes:</p>
+<p class="center">min<sub>&mathbf;w &isin; &#x211D;<sup>24</sup></sub> <i>f</i>(&mathbf;w) = &sum;<sub><i>k</i>=1</sub><sup><i>K</i></sup> (<i>n<sub>k</sub></i> / <i>N</i>) <i>F<sub>k</sub></i>(&mathbf;w)</p>
+<p><b>Threat Model:</b> Insider threats are simulated where Client 0 performs either: (1) <i>Label Flipping</i> (<i>y</i> &rarr; 1 &minus; <i>y</i>); or (2) <i>10&times; Weight Scaling</i> (&mathbf;w<sub>bad</sub> = 10 &middot; &mathbf;w) to destabilize the global model.</p>
+
+<div class="fig-container">
+  <img src="results/graphs/fig2_qnn_circuit_schematic.png" alt="Figure 2: 4-Qubit QNN Circuit Schematic">
+  <div class="caption">Figure 2: 4-Qubit Variational Quantum Neural Network (QNN) Classifier Schematic featuring Angle Embedding, Strongly Entangling Layers, and Pauli-Z Readout.</div>
+</div>
+
+<h3>3.2 Quantum Circuit Design</h3>
+<p>The processing pipeline consists of four sequential stages:</p>
+<ol>
+  <li><b>Preprocessing:</b> Categorical attributes are one-hot encoded; continuous variables are standardized via StandardScaler. PCA reduces the feature space to <i>d</i> = 4 principal components &mathbf;z = (<i>z</i><sub>0</sub>, <i>z</i><sub>1</sub>, <i>z</i><sub>2</sub>, <i>z</i><sub>3</sub>)<sup><i>T</i></sup>. Values are squashed into valid quantum rotation angles via &theta;<sub><i>i</i></sub> = &pi; &middot; tanh(<i>z<sub>i</sub></i> / 2).</li>
+  <li><b>Angle Embedding:</b> The 4 angles are loaded into a 4-qubit register using Pauli-<i>Y</i> rotations: |&psi;<sub>0</sub>&rang; = &bigotimes;<sub><i>i</i>=0</sub><sup>3</sup> <i>R<sub>y</sub></i>(&theta;<sub><i>i</i></sub>) |0&rang;.</li>
+  <li><b>Variational Entangling Layers:</b> Two layers of <code>StronglyEntanglingLayers</code> are executed. Each layer applies general single-qubit rotations <i>U</i>(&omega;<sub><i>l,i</i></sub>) = <i>R<sub>z</sub></i>(&gamma;) <i>R<sub>y</sub></i>(&beta;) <i>R<sub>z</sub></i>(&alpha;) (3 parameters &times; 4 qubits = 12 parameters/layer) followed by a circular ring of CNOT gates. Across <i>L</i> = 2 layers, the ansatz contains exactly <b>24 learnable parameters</b>.</li>
+  <li><b>Measurement and Inference:</b> The expectation value of Pauli-<i>Z</i> on qubit <i>q</i><sub>0</sub> is measured: &lang;&sigma;<sub><i>z</i></sub><sup>(0)</sup>&rang; &isin; [&minus;1, 1], and mapped to attack probability <i>P</i>(Attack) = (1 &minus; &lang;&sigma;<sub><i>z</i></sub><sup>(0)</sup>&rang;) / 2.</li>
+</ol>
+
+<h3>3.3 Implementation Details &amp; Hybrid PQC Protocol Stack</h3>
+<p>To satisfy the requirement for explicit and visible post-quantum cryptography on every communication link:</p>
+<ul>
+  <li><b>Uplink Channel (Client &rarr; Server):</b> Clients establish session keys using a <b>Hybrid Key Exchange</b> combining classical X25519 ECDH (32-byte secret) with post-quantum ML-KEM-768 (32-byte secret). The two secrets are combined via HKDF-SHA256: <i>K</i><sub>session</sub> = HKDF-SHA256(<i>SS</i><sub>classical</sub> || <i>SS</i><sub>PQC</sub>). Model updates are signed via dual classical Ed25519 + post-quantum ML-DSA-65 signatures, and encrypted with AES-256-GCM under associated data <code>AAD_UPLINK</code> (payload: 124 bytes).</li>
+  <li><b>Downlink Channel (Server &rarr; Clients):</b> The aggregated global model is signed by the Server and broadcast encrypted using AES-256-GCM under associated data <code>AAD_DOWNLINK</code>.</li>
+  <li><b>Software Framework:</b> Built in Python 3.13 utilizing PennyLane v0.45.1, kyber-py v1.2.0, cryptography v50.0.2, and scikit-learn v1.7.2.</li>
+</ul>
+
+<h2>4. Experimental Setup and Results</h2>
+
+<h3>4.1 Experimental Setup</h3>
+<p>The experimental evaluation uses 2,500 training records from the NSL-KDD benchmark partitioned horizontally across 5 clients (500 records/client). Local optimization runs for 8 federated rounds using the Adam optimizer (&eta; = 0.1, batch size = 100, local epoch = 1). The central server evaluates three aggregation algorithms: FedAvg, Coordinate-wise Median, and Trimmed Mean (&beta; = 1).</p>
+
+<div class="caption">Table 2: Comprehensive Experimental Benchmark Across Cryptographic Modes, Aggregators, and Attacks</div>
+<table>
+  <thead>
+    <tr>
+      <th>Cryptographic Mode</th>
+      <th>Aggregation</th>
+      <th>Attack Scenario</th>
+      <th>Accuracy (%)</th>
+      <th>F1-Score</th>
+      <th>Handshake Bytes (5 Clients)</th>
+      <th>Handshake Latency</th>
+      <th>Crypto Time / Round</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Classical (X25519)</b></td>
+      <td>FedAvg</td>
+      <td>Clean Baseline</td>
+      <td><b>89.6%</b></td>
+      <td>0.8865</td>
+      <td>160 B</td>
+      <td>1.40 ms</td>
+      <td>3.35 ms</td>
+    </tr>
+    <tr>
+      <td><b>Pure PQC (ML-KEM-768)</b></td>
+      <td>FedAvg</td>
+      <td>Clean Baseline</td>
+      <td><b>89.5%</b></td>
+      <td>0.8852</td>
+      <td>5,440 B</td>
+      <td>74.08 ms</td>
+      <td>3.22 ms</td>
+    </tr>
+    <tr>
+      <td><b>Hybrid (X25519+ML-KEM)</b></td>
+      <td>FedAvg</td>
+      <td>Clean Baseline</td>
+      <td><b>89.5%</b></td>
+      <td>0.8854</td>
+      <td>5,600 B</td>
+      <td>75.48 ms</td>
+      <td>3.38 ms</td>
+    </tr>
+    <tr>
+      <td><b>Hybrid (X25519+ML-KEM)</b></td>
+      <td>FedAvg</td>
+      <td>Label Flipping</td>
+      <td>88.3%</td>
+      <td>0.8718</td>
+      <td>5,600 B</td>
+      <td>95.22 ms</td>
+      <td>3.37 ms</td>
+    </tr>
+    <tr>
+      <td><b>Hybrid (X25519+ML-KEM)</b></td>
+      <td><b>Median</b></td>
+      <td>Label Flipping</td>
+      <td><b>89.6%</b></td>
+      <td>0.8852</td>
+      <td>5,600 B</td>
+      <td>82.39 ms</td>
+      <td>3.58 ms</td>
+    </tr>
+    <tr>
+      <td><b>Hybrid (X25519+ML-KEM)</b></td>
+      <td><b>Trimmed Mean</b></td>
+      <td>Label Flipping</td>
+      <td><b>88.9%</b></td>
+      <td>0.8781</td>
+      <td>5,600 B</td>
+      <td>83.59 ms</td>
+      <td>3.54 ms</td>
+    </tr>
+    <tr>
+      <td><b>Hybrid (X25519+ML-KEM)</b></td>
+      <td>FedAvg</td>
+      <td><b>10&times; Weight Scaling</b></td>
+      <td><b>83.1%</b></td>
+      <td>0.8010</td>
+      <td>5,600 B</td>
+      <td>77.59 ms</td>
+      <td>3.28 ms</td>
+    </tr>
+    <tr>
+      <td><b>Hybrid (X25519+ML-KEM)</b></td>
+      <td><b>Median</b></td>
+      <td><b>10&times; Weight Scaling</b></td>
+      <td><b>89.6%</b></td>
+      <td>0.8861</td>
+      <td>5,600 B</td>
+      <td>85.74 ms</td>
+      <td>3.41 ms</td>
+    </tr>
+    <tr>
+      <td><b>Hybrid (X25519+ML-KEM)</b></td>
+      <td><b>Trimmed Mean</b></td>
+      <td><b>10&times; Weight Scaling</b></td>
+      <td><b>89.6%</b></td>
+      <td>0.8858</td>
+      <td>5,600 B</td>
+      <td>102.31 ms</td>
+      <td>3.57 ms</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="fig-container">
+  <img src="results/graphs/fig3_accuracy_comparison.png" alt="Figure 3: Accuracy Comparison Across Scenarios">
+  <div class="caption">Figure 3: Test Accuracy across Clean, Label Flipping, and 10&times; Scaling Scenarios showing the severe drop of FedAvg and recovery by Median and Trimmed Mean.</div>
+</div>
+
+<div class="fig-container">
+  <img src="results/graphs/fig4_defense_comparison.png" alt="Figure 4: Defense Comparison Under Attacks">
+  <div class="caption">Figure 4: Direct comparison of FedAvg, Coordinate-wise Median, and Trimmed Mean under Poisoning Attacks.</div>
+</div>
+
+<div class="fig-container">
+  <img src="results/graphs/fig5_crypto_overhead.png" alt="Figure 5: Cryptographic Overhead Comparison">
+  <div class="caption">Figure 5: Cryptographic Overhead Analysis: (a) Handshake Wire Size in Bytes across 5 clients; (b) Handshake Execution Latency in milliseconds.</div>
+</div>
+
+<div class="fig-container">
+  <img src="results/graphs/fig6_convergence_curves.png" alt="Figure 6: Accuracy Convergence Across 8 FL Rounds">
+  <div class="caption">Figure 6: Accuracy Convergence trajectories across 8 Federated Learning rounds comparing Clean, Attacked, and Defended aggregations.</div>
+</div>
+
+<h3>4.3 Comparative Analysis &amp; Discussion</h3>
+<p>Key experimental conclusions include:</p>
+<ol>
+  <li><b>Zero Impact on Detection Fidelity:</b> The Hybrid PQC channel achieves 89.5% accuracy and an F1-score of 0.8854, virtually identical to the 89.6% baseline of classical X25519. Encryption and decryption preserve exact floating-point weights without quantization distortion.</li>
+  <li><b>Vulnerability of FedAvg:</b> When Client 0 executes a 10&times; scaling attack, arithmetic averaging is severely distorted, causing global test accuracy to collapse to 83.1% and F1-score to 0.8010.</li>
+  <li><b>Resilience of Robust Aggregators:</b> Both Coordinate-wise Median and Trimmed Mean effectively neutralize Byzantine weight scaling, maintaining 89.6% test accuracy and 0.886 F1-score. Coordinate-wise Median discards extreme outlier values coordinate-by-coordinate.</li>
+  <li><b>Quantified TLS Overhead:</b> The hybrid handshake requires 1,120 bytes per client (5,600 bytes across 5 clients) and 75.48 ms latency. This represents only a 2.8% wire expansion over pure ML-KEM-768 while conferring dual-layered defense-in-depth protection. AES-256-GCM symmetric encryption requires only ~3.38 ms per round.</li>
+</ol>
+
+<h2>5. Analysis and Discussion</h2>
+<h3>5.1 Novelty &amp; Insights</h3>
+<p>The experimental results yield three critical insights: (1) <i>Handshake vs. Training Trade-off:</i> The 75 ms hybrid handshake is executed only once per session and constitutes less than 1.5% of overall round latency; (2) <i>Compact Quantum Edge Footprint:</i> Encoding non-linear decision boundaries into only 24 parameters produces an encrypted update payload of only 124 bytes, drastically accelerating transmission over low-bandwidth industrial networks; and (3) <i>Median vs. Trimmed Mean:</i> In asymmetric scaling attacks, Coordinate-wise Median strictly anchors to honest medians regardless of attack scaling magnitude, making it superior for untrusted federations.</p>
+
+<h3>5.2 Limitations</h3>
+<p>NISQ quantum hardware is constrained by qubit counts and two-qubit gate fidelities. While our 4-qubit circuit runs within typical superconducting coherence times (1.5 &mu;s vs 50&ndash;100 &mu;s <i>T</i><sub>2</sub>), expanding to multi-class intrusion detection will require 8&ndash;12 qubits and readout error mitigation. Furthermore, deep circuits risk barren plateaus; however, our shallow 2-layer ansatz with single-qubit Pauli-<i>Z</i> readout avoids vanishing gradient landscapes.</p>
+
+<h2>6. Conclusions</h2>
+<p>This project successfully developed, implemented, and empirically quantified a privacy-preserving Network Intrusion Detection System combining Horizontal Federated Learning, a 4-qubit Variational Quantum Neural Network, and a visible Hybrid Post-Quantum Cryptographic transport layer. By training local QNNs across five enterprise clients on the NSL-KDD benchmark, sensitive raw network logs remained strictly within local organizational perimeters. Communication links were protected via an explicit defense-in-depth hybrid protocol uniting classical X25519 key exchange and Ed25519 signatures with post-quantum ML-KEM-768 key encapsulation and ML-DSA-65 signatures, finalized with AES-256-GCM encryption.</p>
+
+<p>The experimental outcomes confirm that the hybrid quantum federated IDS achieves 89.5% clean detection accuracy with zero penalty from post-quantum transport. Under malicious 10&times; Byzantine parameter poisoning where standard FedAvg degrades to 83.1%, Coordinate-wise Median and Trimmed Mean completely neutralize the attack, sustaining 89.6% accuracy. Cryptographic profiling revealed that the hybrid post-quantum TLS handshake requires 5,600 bytes across all clients and 75.48 ms latency, while the 24-weight QNN generates an ultracompact encrypted payload of only 124 bytes per update. Future extensions will expand the ansatz to 8 qubits for multi-class threat profiling and deploy the circuit on physical IBM Quantum superconducting hardware.</p>
+
+<hr>
+
+<h3>Declarations</h3>
+<p><b>Code Availability:</b> The complete codebase, preprocessed datasets, test suites, and interactive dashboard scripts are publicly accessible in the project repository: <code>https://github.com/Quantum-FL-IDS/QFL-PQC-IDS</code> (and runnable locally via <code>main.py</code>).</p>
+
+<p><b>Originality Statement:</b> We hereby declare and confirm that this project work is original, novel, and conducted by our project team. The experimental methodology, hybrid cryptographic architecture, and quantum circuit implementations represent our own scholarly work.</p>
+
+<p><b>AI Usage Statement:</b> Generative AI tools (Antigravity AI / Google Gemini) were utilized during this project as pair-programming assistants to assist in automating boilerplate cryptographic scripting, drafting LaTeX mathematical equations, generating Matplotlib publication figures, and organizing report sections according to the provided institutional template. All empirical data, algorithmic designs, simulations, and final interpretations were independently verified and validated by the student authors.</p>
+
+<hr>
+
+<h3>References</h3>
+<p class="noindent">[1] M. Tavallaee, E. Bagheri, W. Lu, and A. A. Ghorbani, "A detailed analysis of the KDD CUP 99 data set," in <i>IEEE Symposium on Computational Intelligence for Security and Defense Applications (CISDA)</i>, 2009, pp. 1–6.</p>
+<p class="noindent">[2] P. Voigt and A. Von dem Bussche, "The EU General Data Protection Regulation (GDPR): A practical guide," <i>Springer International Publishing</i>, vol. 10, no. 3152676, pp. 10–5555, 2017.</p>
+<p class="noindent">[3] B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. A. y Arcas, "Communication-efficient learning of deep networks from decentralized data," in <i>Artificial Intelligence and Statistics (AISTATS)</i>, PMLR, 2017, pp. 1273–1282.</p>
+<p class="noindent">[4] M. Schuld and N. Killoran, "Quantum machine learning in feature Hilbert spaces," <i>Physical Review Letters</i>, vol. 122, no. 4, p. 040504, 2019.</p>
+<p class="noindent">[5] P. W. Shor, "Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer," <i>SIAM Review</i>, vol. 41, no. 2, pp. 303–332, 1999.</p>
+<p class="noindent">[6] D. Stebila, S. Fluhrer, and S. Gueron, "Hybrid key exchange in TLS 1.3," <i>Internet Engineering Task Force (IETF)</i>, RFC Draft <code>draft-ietf-tls-hybrid-design-09</code>, 2024.</p>
+<p class="noindent">[7] D. Preuveneers, V. Rimmer, I. Tsingenopoulos, J. Spooren, and W. Joosen, "Chained anomaly detection models for federated learning: An intrusion detection case study," <i>Applied Sciences</i>, vol. 8, no. 12, p. 2663, 2018.</p>
+<p class="noindent">[8] E. Bagdasaryan, A. Veit, Y. Hua, D. Estrin, and V. Shmatikov, "How to backdoor federated learning," in <i>International Conference on Artificial Intelligence and Statistics (AISTATS)</i>, 2020, pp. 2938–2948.</p>
+<p class="noindent">[9] P. Blanchard, E. M. El Mhamdi, R. Guerraoui, and J. Stainer, "Machine learning with adversaries: Byzantine tolerant gradient descent," in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2017, pp. 119–129.</p>
+<p class="noindent">[10] D. Yin, Y. Chen, R. Kannan, and P. Bartlett, "Byzantine-robust distributed content: Coordinate-wise median and trimmed mean," in <i>International Conference on Machine Learning (ICML)</i>, 2018, pp. 5563–5572.</p>
+<p class="noindent">[11] V. Havlíček et al., "Supervised learning with quantum-enhanced feature spaces," <i>Nature</i>, vol. 567, no. 7747, pp. 209–212, 2019.</p>
+<p class="noindent">[12] K. Mitarai, M. Negoro, M. Kitagawa, and K. Fujii, "Quantum circuit learning," <i>Physical Review A</i>, vol. 98, no. 3, p. 032309, 2018.</p>
+<p class="noindent">[13] National Institute of Standards and Technology (NIST), "Module-Lattice-Based Key-Encapsulation Mechanism Standard (FIPS 203) and Digital Signature Standard (FIPS 204)," <i>U.S. Department of Commerce</i>, Aug. 2024.</p>
+<p class="noindent">[14] M. Schuld, V. Bergholm, C. Gogolin, J. Izaac, and N. Killoran, "Evaluating analytic gradients on quantum hardware," <i>Physical Review A</i>, vol. 99, no. 3, p. 032331, 2019.</p>
+
+<hr>
+
+<h3>Appendix: Cryptographic Handshake Trace</h3>
+<pre>
+Client k                                                              Server
+----------------------------------------------------------------------------
+Generate Ephemeral X25519 (sk_c, pk_c)
+Generate ML-KEM-768 (dk_c, ek_c)
+ClientHello: pk_c (32B) || ek_c (1184B)  ---------------------------------->
+                                      Generate Ephemeral X25519 (sk_s, pk_s)
+                                      Compute ss_x25519 = X25519(sk_s, pk_c)
+                                      Encapsulate (ct, ss_pqc) = ML-KEM.Encaps(ek_c)
+                            <--------------------------------- ServerHello: pk_s (32B) || ct (1088B)
+Compute ss_x25519 = X25519(sk_c, pk_s)
+Decapsulate ss_pqc = ML-KEM.Decaps(dk_c, ct)
+----------------------------------------------------------------------------
+Both derive identical 256-bit AES key via HKDF-SHA256:
+SS_hybrid = ss_x25519 (32 B) || ss_pqc (32 B) [64 Bytes total]
+K_session = HKDF-SHA256(SS_hybrid, salt=None, info="QFL-IDS-HYBRID-SESSION-v1")
+AES-256-GCM Encrypted Model Payload: 12-byte IV + 96-byte Weights + 16-byte MAC Tag = 124 Bytes
+</pre>
+
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum FL IDS | Hybrid PQC Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#f3f7fc;--card:#fff;--ink:#122033;--muted:#68778b;--line:#dfe8f2;--blue:#1769aa;--blue2:#0b4f82;--teal:#138a8a;--green:#138a5b;--red:#c53b4b;--purple:#7b2cbf;--softblue:#eaf4fd;--softgreen:#eaf8f2;--softred:#fff0f2;--softpurple:#f3e8ff;--shadow:0 12px 32px rgba(22,55,88,.09)}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#edf5fc 0,#f7f9fc 260px,#f3f7fc 100%);color:var(--ink)}
+.top{background:linear-gradient(120deg,#0b2b48,#0e4b77 50%,#138a8a);color:white;padding:34px 0 72px;position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-90px;top:-160px;background:rgba(255,255,255,.08)}
+.wrap{max-width:1240px;margin:auto;padding:0 24px} .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;opacity:.85}
+h1{font-size:32px;line-height:1.15;margin:8px 0 9px;max-width:980px} .sub{font-size:14.5px;opacity:.88;max-width:950px;line-height:1.6}
+.main{margin-top:-46px;padding-bottom:46px;position:relative;z-index:2} .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card,.panel{background:var(--card);border:1px solid rgba(210,224,238,.9);border-radius:18px;box-shadow:var(--shadow)} .card{padding:19px 20px;min-height:128px}
+.card .lab{font-size:11.5px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.055em} .k{font-size:30px;font-weight:850;margin:9px 0 4px;letter-spacing:-.04em} .meta{font-size:12px;color:var(--muted);line-height:1.45}
+.k.green{color:var(--green)} .k.red{color:var(--red)} .k.blue{color:var(--blue)} .k.purple{color:var(--purple)}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:16px} .panel{padding:22px} .panel h2{font-size:18px;margin:0} .panel .desc{color:var(--muted);font-size:13px;margin:6px 0 17px;line-height:1.5}
+.result{display:grid;grid-template-columns:46px 1fr;gap:12px;padding:13px;border-radius:14px;margin-bottom:10px;border:1px solid var(--line)} .result:last-child{margin-bottom:0}
+.ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:18px;font-weight:900} .ico.red{background:var(--softred);color:var(--red)} .ico.green{background:var(--softgreen);color:var(--green)} .ico.blue{background:var(--softblue);color:var(--blue)} .ico.purple{background:var(--softpurple);color:var(--purple)}
+.result b{font-size:13.5px} .result p{font-size:12.5px;color:var(--muted);margin:4px 0 0;line-height:1.5}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px} .chartbox{height:340px;position:relative}
+.full{margin-top:16px} .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:15px} table{width:100%;border-collapse:collapse;min-width:920px;font-size:13px} th{background:#f4f8fc;color:#53657b;font-size:11px;text-transform:uppercase;letter-spacing:.055em;padding:12px;text-align:left;white-space:nowrap} td{padding:12px;border-top:1px solid #e7edf4;white-space:nowrap} tr:hover td{background:#fbfdff} .num{font-variant-numeric:tabular-nums}
+.status,.mode{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800} .status.clean{background:#edf5ff;color:#1769aa} .status.safe{background:#eaf8f2;color:#167451} .status.danger{background:#fff0f2;color:#b93042}
+.mode.hybrid{background:#f3e8ff;color:#6b21a8} .mode.pqc{background:#e8f7f7;color:#087979} .mode.classical{background:#f1f2f4;color:#59616b}
+.footer-note{margin-top:14px;padding:12px 14px;background:#f7fafc;border-left:4px solid var(--purple);border-radius:9px;color:#627286;font-size:12.5px;line-height:1.55}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px} .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 10px;border-radius:999px;font-size:12px}
+@media(max-width:980px){.cards{grid-template-columns:1fr 1fr}.grid,.charts{grid-template-columns:1fr}} @media(max-width:620px){.cards{grid-template-columns:1fr}h1{font-size:26px}.wrap{padding:0 15px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="eyebrow">Interactive System Dashboard</div>
+<h1>Quantum FL IDS with Hybrid Post-Quantum Cryptography</h1>
+<div class="sub">Performance benchmark quantifying hybrid TLS overhead (Classical X25519 + Post-Quantum ML-KEM-768), dual authentication (Ed25519 + ML-DSA), and robust federated aggregation under adversarial poisoning.</div>
+<div class="pillrow">
+  <span class="pill">5 Simulated Clients</span>
+  <span class="pill">4-Qubit QNN (24 Weights)</span>
+  <span class="pill">Hybrid KEM: X25519 + ML-KEM-768</span>
+  <span class="pill">Hybrid Auth: Ed25519 + ML-DSA-65</span>
+  <span class="pill">AES-256-GCM (124B Payloads)</span>
+  <span class="pill">8 Federated Rounds</span>
+</div>
+</div></header>
+
+<main class="wrap main">
+<section class="cards">
+  <div class="card"><div class="lab">Clean Hybrid Accuracy</div><div class="k purple">89.5%</div><div class="meta">Diff of only 0.1% vs pure classical ECDH benchmark.</div></div>
+  <div class="card"><div class="lab">FedAvg Under 10× Scaling</div><div class="k red">83.1%</div><div class="meta">Poisoned client update drops accuracy by 6.4 percentage points.</div></div>
+  <div class="card"><div class="lab">Median Defense (10× Scaling)</div><div class="k green">89.6%</div><div class="meta">Robust aggregation recovers +6.5% accuracy cleanly.</div></div>
+  <div class="card"><div class="lab">Hybrid Handshake Overhead</div><div class="k blue">5,600 B</div><div class="meta">+5,440 B total exchange across 5 clients vs legacy X25519.</div></div>
+</section>
+
+<section class="grid">
+  <div class="panel">
+    <h2>Accuracy Across Scenarios</h2>
+    <div class="desc">Evaluating Clean baseline vs. Label Flipping vs. 10× Weight Scaling attacks under FedAvg, Median, and Trimmed Mean.</div>
+    <div class="chartbox"><canvas id="accChart"></canvas></div>
+  </div>
+  <div class="panel">
+    <h2>Architecture & Security Insights</h2>
+    <div class="desc">Key findings on hybrid post-quantum transport and defense mechanics.</div>
+    <div class="result"><div class="ico purple">01</div><div><b>Hybrid PQC Zero Detection Degradation</b><p>Clean accuracy is maintained at 89.5% with F1 of 0.8854, demonstrating quantum-proofing without ML sacrifice.</p></div></div>
+    <div class="result"><div class="ico red">02</div><div><b>FedAvg Catastrophic Vulnerability</b><p>A single malicious client multiplying weights by 10× pulls simple FedAvg down from 89.5% to 83.1%.</p></div></div>
+    <div class="result"><div class="ico green">03</div><div><b>Robust Byzantine Filtering</b><p>Both Coordinate-wise Median and Trimmed Mean completely nullify the 10× attack, achieving 89.6%.</p></div></div>
+  </div>
+</section>
+
+<section class="charts">
+  <div class="panel"><h2>F1-Score Balance</h2><div class="desc">Precision-recall harmonic mean across clean and poisoned communication rounds.</div><div class="chartbox"><canvas id="f1Chart"></canvas></div></div>
+  <div class="panel"><h2>Handshake Communication Overhead (Bytes)</h2><div class="desc">Wire payload comparison across Classical (160 B), Pure PQC (5,440 B), and Hybrid (5,600 B).</div><div class="chartbox"><canvas id="bytesChart"></canvas></div></div>
+</section>
+
+<section class="panel full">
+  <h2>Adversarial Attack Defense Comparison</h2>
+  <div class="desc">Direct comparison of FedAvg vs. Median vs. Trimmed Mean under Label Flipping and 10× Weight Scaling poisoning.</div>
+  <div class="chartbox" style="height:300px"><canvas id="defenseChart"></canvas></div>
+</section>
+
+<section class="panel full">
+  <h2>Full Quantitative Benchmark Table</h2>
+  <div class="desc">Empirical measurement data from <code>results/metrics/provided_benchmark_results.csv</code>.</div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Mode</th><th>Aggregation</th><th>Scenario</th><th>Accuracy</th><th>F1</th><th>Handshake Bytes</th><th>Handshake Latency (ms)</th><th>Crypto Time (ms)</th></tr></thead>
+    <tbody><tr>
+      <td><span class="mode classical">Classical</span></td>
+      <td><b>Fedavg</b></td>
+      <td><span class="status clean">Clean</span></td>
+      <td class="num"><b>89.6%</b></td>
+      <td class="num">0.8865</td>
+      <td class="num">160</td>
+      <td class="num">1.40</td>
+      <td class="num">3.35</td>
+    </tr>
+<tr>
+      <td><span class="mode pqc">PQC</span></td>
+      <td><b>Fedavg</b></td>
+      <td><span class="status clean">Clean</span></td>
+      <td class="num"><b>89.5%</b></td>
+      <td class="num">0.8852</td>
+      <td class="num">5,440</td>
+      <td class="num">74.08</td>
+      <td class="num">3.22</td>
+    </tr>
+<tr>
+      <td><span class="mode pqc">PQC</span></td>
+      <td><b>Fedavg</b></td>
+      <td><span class="status danger">Label Flip</span></td>
+      <td class="num"><b>88.3%</b></td>
+      <td class="num">0.8716</td>
+      <td class="num">5,440</td>
+      <td class="num">93.82</td>
+      <td class="num">3.21</td>
+    </tr>
+<tr>
+      <td><span class="mode pqc">PQC</span></td>
+      <td><b>Median</b></td>
+      <td><span class="status safe">Label Flip</span></td>
+      <td class="num"><b>89.6%</b></td>
+      <td class="num">0.8850</td>
+      <td class="num">5,440</td>
+      <td class="num">80.99</td>
+      <td class="num">3.44</td>
+    </tr>
+<tr>
+      <td><span class="mode pqc">PQC</span></td>
+      <td><b>Trimmed</b></td>
+      <td><span class="status safe">Label Flip</span></td>
+      <td class="num"><b>88.9%</b></td>
+      <td class="num">0.8779</td>
+      <td class="num">5,440</td>
+      <td class="num">82.19</td>
+      <td class="num">3.40</td>
+    </tr>
+<tr>
+      <td><span class="mode pqc">PQC</span></td>
+      <td><b>Fedavg</b></td>
+      <td><span class="status danger">Scale 10x</span></td>
+      <td class="num"><b>83.1%</b></td>
+      <td class="num">0.8009</td>
+      <td class="num">5,440</td>
+      <td class="num">76.19</td>
+      <td class="num">3.12</td>
+    </tr>
+<tr>
+      <td><span class="mode pqc">PQC</span></td>
+      <td><b>Median</b></td>
+      <td><span class="status safe">Scale 10x</span></td>
+      <td class="num"><b>89.6%</b></td>
+      <td class="num">0.8860</td>
+      <td class="num">5,440</td>
+      <td class="num">84.34</td>
+      <td class="num">3.27</td>
+    </tr>
+<tr>
+      <td><span class="mode pqc">PQC</span></td>
+      <td><b>Trimmed</b></td>
+      <td><span class="status safe">Scale 10x</span></td>
+      <td class="num"><b>89.6%</b></td>
+      <td class="num">0.8857</td>
+      <td class="num">5,440</td>
+      <td class="num">100.91</td>
+      <td class="num">3.43</td>
+    </tr>
+<tr>
+      <td><span class="mode hybrid">Hybrid</span></td>
+      <td><b>Fedavg</b></td>
+      <td><span class="status clean">Clean</span></td>
+      <td class="num"><b>89.5%</b></td>
+      <td class="num">0.8854</td>
+      <td class="num">5,600</td>
+      <td class="num">75.48</td>
+      <td class="num">3.38</td>
+    </tr>
+<tr>
+      <td><span class="mode hybrid">Hybrid</span></td>
+      <td><b>Fedavg</b></td>
+      <td><span class="status danger">Label Flip</span></td>
+      <td class="num"><b>88.3%</b></td>
+      <td class="num">0.8718</td>
+      <td class="num">5,600</td>
+      <td class="num">95.22</td>
+      <td class="num">3.37</td>
+    </tr>
+<tr>
+      <td><span class="mode hybrid">Hybrid</span></td>
+      <td><b>Median</b></td>
+      <td><span class="status safe">Label Flip</span></td>
+      <td class="num"><b>89.6%</b></td>
+      <td class="num">0.8852</td>
+      <td class="num">5,600</td>
+      <td class="num">82.39</td>
+      <td class="num">3.58</td>
+    </tr>
+<tr>
+      <td><span class="mode hybrid">Hybrid</span></td>
+      <td><b>Trimmed</b></td>
+      <td><span class="status safe">Label Flip</span></td>
+      <td class="num"><b>88.9%</b></td>
+      <td class="num">0.8781</td>
+      <td class="num">5,600</td>
+      <td class="num">83.59</td>
+      <td class="num">3.54</td>
+    </tr>
+<tr>
+      <td><span class="mode hybrid">Hybrid</span></td>
+      <td><b>Fedavg</b></td>
+      <td><span class="status danger">Scale 10x</span></td>
+      <td class="num"><b>83.1%</b></td>
+      <td class="num">0.8010</td>
+      <td class="num">5,600</td>
+      <td class="num">77.59</td>
+      <td class="num">3.28</td>
+    </tr>
+<tr>
+      <td><span class="mode hybrid">Hybrid</span></td>
+      <td><b>Median</b></td>
+      <td><span class="status safe">Scale 10x</span></td>
+      <td class="num"><b>89.6%</b></td>
+      <td class="num">0.8861</td>
+      <td class="num">5,600</td>
+      <td class="num">85.74</td>
+      <td class="num">3.41</td>
+    </tr>
+<tr>
+      <td><span class="mode hybrid">Hybrid</span></td>
+      <td><b>Trimmed</b></td>
+      <td><span class="status safe">Scale 10x</span></td>
+      <td class="num"><b>89.6%</b></td>
+      <td class="num">0.8858</td>
+      <td class="num">5,600</td>
+      <td class="num">102.31</td>
+      <td class="num">3.57</td>
+    </tr></tbody>
+  </table></div>
+  <div class="footer-note"><b>Protocol Note:</b> The Hybrid mode combines X25519 (classical elliptic curve) with ML-KEM-768 (NIST FIPS 203 lattice encapsulation) via HKDF-SHA256, protecting both Uplink (Local Update) and Downlink (Global Broadcast) with AES-256-GCM.</div>
+</section>
+</main>
+
+<script>
+const D = {"labels": ["Classical Clean", "PQC Clean", "[PQC] Fedavg \u2022 Label Flip", "[PQC] Median \u2022 Label Flip", "[PQC] Trimmed \u2022 Label Flip", "[PQC] Fedavg \u2022 Scale 10x", "[PQC] Median \u2022 Scale 10x", "[PQC] Trimmed \u2022 Scale 10x", "Hybrid Clean", "[Hybrid] Fedavg \u2022 Label Flip", "[Hybrid] Median \u2022 Label Flip", "[Hybrid] Trimmed \u2022 Label Flip", "[Hybrid] Fedavg \u2022 Scale 10x", "[Hybrid] Median \u2022 Scale 10x", "[Hybrid] Trimmed \u2022 Scale 10x"], "accuracy": [89.6, 89.5, 88.3, 89.6, 88.9, 83.1, 89.6, 89.6, 89.5, 88.3, 89.6, 88.9, 83.1, 89.6, 89.6], "f1": [0.8865, 0.8852, 0.8716, 0.885, 0.8779, 0.8009, 0.886, 0.8857, 0.8854, 0.8718, 0.8852, 0.8781, 0.801, 0.8861, 0.8858], "latency": [1.4, 74.08, 93.82, 80.99, 82.19, 76.19, 84.34, 100.91, 75.48, 95.22, 82.39, 83.59, 77.59, 85.74, 102.31], "bytes": [160, 5440, 5440, 5440, 5440, 5440, 5440, 5440, 5600, 5600, 5600, 5600, 5600, 5600, 5600], "crypto": [3.35, 3.22, 3.21, 3.44, 3.4, 3.12, 3.27, 3.43, 3.38, 3.37, 3.58, 3.54, 3.28, 3.41, 3.57]};
+Chart.defaults.font.family = 'Inter, Segoe UI, Arial, sans-serif';
+Chart.defaults.color = '#627286';
+const grid = '#e7edf4';
+const blue = '#1769aa', teal = '#138a8a', green = '#138a5b', red = '#c53b4b', purple = '#7b2cbf';
+
+new Chart(document.getElementById('accChart'), {
+  type:'bar',
+  data:{
+    labels: D.labels,
+    datasets:[{
+      label:'Accuracy (%)',
+      data: D.accuracy,
+      backgroundColor: D.accuracy.map((v,i)=> D.labels[i].includes('FedAvg • Scale 10x') ? red : (D.labels[i].includes('Hybrid') ? purple : teal)),
+      borderRadius:6,
+      maxBarThickness:36
+    }]
+  },
+  options:{
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` Accuracy: ${c.raw}%`}}},
+    scales:{y:{min:80,max:92,ticks:{callback:v=>v+'%'},grid:{color:grid}},x:{grid:{display:false},ticks:{maxRotation:40,minRotation:25,font:{size:10}}}}
+  }
+});
+
+new Chart(document.getElementById('f1Chart'), {
+  type:'line',
+  data:{
+    labels: D.labels,
+    datasets:[{
+      label:'F1 Score',
+      data: D.f1,
+      borderColor: purple,
+      backgroundColor:'rgba(123,44,191,0.12)',
+      fill:true,
+      tension:.25,
+      pointRadius:4,
+      pointHoverRadius:6
+    }]
+  },
+  options:{
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{y:{min:.78,max:.90,grid:{color:grid}},x:{grid:{display:false},ticks:{maxRotation:40,minRotation:25,font:{size:10}}}}
+  }
+});
+
+new Chart(document.getElementById('bytesChart'), {
+  type:'bar',
+  data:{
+    labels: ['Classical (X25519)', 'Pure PQC (ML-KEM-768)', 'Hybrid (X25519 + ML-KEM-768)'],
+    datasets:[{
+      label:'Handshake Bytes (5 clients)',
+      data: [160, 5440, 5600],
+      backgroundColor: ['#8d99a7', teal, purple],
+      borderRadius:7,
+      maxBarThickness:56
+    }]
+  },
+  options:{
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` Wire Size: ${c.raw.toLocaleString()} Bytes`}}},
+    scales:{y:{beginAtZero:true,grid:{color:grid},ticks:{callback:v=>v.toLocaleString()+' B'}},x:{grid:{display:false}}}
+  }
+});
+
+new Chart(document.getElementById('defenseChart'), {
+  type:'bar',
+  data:{
+    labels:['Label Flipping Attack', '10× Weight Scaling Attack'],
+    datasets:[
+      {label:'FedAvg', data:[88.3, 83.1], backgroundColor:red, borderRadius:6},
+      {label:'Coordinate Median', data:[89.6, 89.6], backgroundColor:green, borderRadius:6},
+      {label:'Trimmed Mean', data:[88.9, 89.6], backgroundColor:purple, borderRadius:6}
+    ]
+  },
+  options:{
+    maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom'}},
+    scales:{y:{min:80,max:91,ticks:{callback:v=>v+'%'},grid:{color:grid}},x:{grid:{display:false}}}
+  }
+});
+</script>
+</body></html>
